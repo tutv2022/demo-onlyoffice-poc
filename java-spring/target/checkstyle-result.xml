@@ -10,15 +10,11 @@
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/Converter.java">
 </file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/UserInfo.java">
-</file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/FormatsList.java">
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/Protect.java">
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/RefreshConfig.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/UserDTO.java">
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/Restore.java">
 </file>
@@ -27,12 +23,6 @@
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/IntegrationApplication.java">
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/util/TemplateFileGenerator.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/repositories/GroupRepository.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/repositories/UserRepository.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/repositories/PermissionRepository.java">
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/ExampleData.java">
 </file>
@@ -88,23 +78,7 @@
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/ForgottenController.java">
 </file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/services/GroupServices.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/services/PermissionServices.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/services/UserServices.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/entities/Group.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/entities/User.java">
-</file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/entities/AbstractEntity.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/entities/Permission.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/entities/Close.java">
-</file>
-<file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/entities/Goback.java">
 </file>
 <file name="/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/resources/application.properties">
 </file>

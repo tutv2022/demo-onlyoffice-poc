@@ -34,10 +34,8 @@ import com.onlyoffice.integration.dto.Restore;
 import com.onlyoffice.integration.dto.SaveAs;
 import com.onlyoffice.integration.dto.RefreshConfig.Document;
 import com.onlyoffice.integration.dto.RefreshConfig.EditorConfig;
-import com.onlyoffice.integration.entities.User;
 import com.onlyoffice.integration.sdk.manager.DocumentManager;
 import com.onlyoffice.integration.sdk.service.ConfigService;
-import com.onlyoffice.integration.services.UserServices;
 
 import com.onlyoffice.manager.request.RequestManager;
 import com.onlyoffice.manager.security.JwtManager;
@@ -108,8 +106,6 @@ public class FileController {
     @Autowired
     private FileStoragePathBuilder storagePathBuilder;
     @Autowired
-    private UserServices userService;
-    @Autowired
     private ObjectMapper objectMapper;
     @Autowired
     private HistoryManager historyManager;
@@ -130,16 +126,12 @@ public class FileController {
     @Autowired
     private UrlManager urlManager;
 
-    // create user metadata
-    private String createUserMetadata(final String uid, final String fullFileName) {
-        Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
+    // create file metadata
+    private String createFileMetadata(final String fullFileName) {
         // get document type
         String documentType = documentManager.getDocumentType(fullFileName).toString().toLowerCase();
-        if (optionalUser.isPresent()) {
-            User user = optionalUser.get();
-            storageMutator.createMeta(fullFileName,  // create meta information with the user ID and name specified
-                    String.valueOf(user.getId()), user.getName());
-        }
+        // Create metadata without user association
+        storageMutator.createMeta(fullFileName, "1", "User");
         return "{ \"filename\": \"" + fullFileName + "\", \"documentType\": \"" + documentType + "\",\"percent\":100}";
     }
 
@@ -227,7 +219,7 @@ public class FileController {
             fullFileName = documentManager.getBaseName(fileNamePath)
                     + "." + fileExtension;  // get full file name
 
-            return createUserMetadata(uid, fullFileName);  // create user metadata and return it
+            return createFileMetadata(fullFileName);  // create file metadata and return it
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -316,8 +308,8 @@ public class FileController {
                     }
                 });
 
-                // create meta information about the converted file with the user ID and name specified
-                return createUserMetadata(uid, fileName);
+                // create meta information about the converted file
+                return createFileMetadata(fileName);
             } else {
                 // File cannot be converted
                 return "{ \"error\": \"File type cannot be converted to " + conversionExtension + "\"}";
@@ -398,15 +390,12 @@ public class FileController {
         Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
         if (fileExt != null) {
             try {
-                Optional<User> user = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
-                if (!user.isPresent()) {
-                    // if the user with the specified ID doesn't exist, an error occurs
-                    throw new RuntimeException("Could not find any user with id = " + uid);
-                }
+                // User management removed - using default user name
+                String userName = "User";
                 String fileName = documentManager.createDemo(fileExt,
                         sampleData,
                         uid,
-                        user.get().getName());  // create a demo document with the sample data
+                        userName);  // create a demo document with the sample data
                 if (fileName == null || fileName.isBlank()) {
                     throw new RuntimeException("You must have forgotten to add asset files");
                 }
@@ -467,7 +456,7 @@ public class FileController {
                         return "{\"error\":\"File size is incorrect\"}";
                     }
                     storageMutator.createFile(Path.of(storagePathBuilder.getFileLocation(fileName)), stream);
-                    createUserMetadata(uid, fileName);
+                    createFileMetadata(fileName);
 
                     return "{\"file\":  \"" + fileName + "\"}";
                 }
@@ -631,16 +620,15 @@ public class FileController {
             bumpedKeyFileWriter.write(bumpedKey);
             bumpedKeyFileWriter.close();
 
-            User user = userService.findUserById(uid).get();
-
+            // User management removed - using default user info
             Path bumpedChangesPathFile = Paths.get(bumpedVersionStringDirectory, "changes.json");
             String bumpedChangesStringFile = bumpedChangesPathFile.toString();
             File bumpedChangesFile = new File(bumpedChangesStringFile);
             JSONObject bumpedChangesUser = new JSONObject();
             // Don't add the `uid-` prefix.
             // https://github.com/ONLYOFFICE/document-server-integration/issues/437#issuecomment-1663526562
-            bumpedChangesUser.put("id", user.getId());
-            bumpedChangesUser.put("name", user.getName());
+            bumpedChangesUser.put("id", uid);
+            bumpedChangesUser.put("name", "User");
             JSONObject bumpedChangesChangesItem = new JSONObject();
             bumpedChangesChangesItem.put("created", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
             bumpedChangesChangesItem.put("user", bumpedChangesUser);

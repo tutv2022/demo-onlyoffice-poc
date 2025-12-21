@@ -20,13 +20,9 @@ package com.onlyoffice.integration.controllers;
 
 import com.onlyoffice.integration.documentserver.storage.FileStorageMutator;
 import com.onlyoffice.integration.documentserver.storage.FileStoragePathBuilder;
-import com.onlyoffice.integration.documentserver.util.Misc;
-import com.onlyoffice.integration.entities.User;
 import com.onlyoffice.integration.sdk.manager.DocumentManager;
 import com.onlyoffice.integration.sdk.manager.UrlManager;
-import com.onlyoffice.integration.services.UserServices;
 import com.onlyoffice.integration.dto.FormatsList;
-import com.onlyoffice.integration.dto.UserDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +37,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
@@ -52,12 +47,6 @@ public class IndexController {
 
     @Autowired
     private FileStoragePathBuilder storagePathBuilder;
-
-    @Autowired
-    private Misc mistUtility;
-
-    @Autowired
-    private UserServices userService;
 
     @Autowired
     private DocumentManager documentManager;
@@ -93,29 +82,6 @@ public class IndexController {
             languages.put(couple[0], couple[1]);
         });
 
-        List<User> users = userService.findAll();  // get a list of all the users
-
-        // Convert User entities to DTOs to avoid JPA relationship serialization issues
-        List<UserDTO> userDTOs = users.stream()
-                .map(user -> {
-                    UserDTO dto = new UserDTO();
-                    dto.setId(user.getId());
-                    dto.setName(user.getName());
-                    dto.setEmail(user.getEmail());
-                    dto.setFavorite(user.getFavorite());
-                    dto.setGroupName(user.getGroup() != null ? user.getGroup().getName() : null);
-                    dto.setDescriptions(user.getDescriptions());
-                    dto.setAvatar(user.getAvatar());
-                    dto.setImage(user.getImage());
-                    return dto;
-                })
-                .collect(Collectors.toList());
-
-        String tooltip = users.stream()  // get the tooltip with the user descriptions
-                .map(user -> mistUtility.convertUserDescriptions(user.getName(),
-                        user.getDescriptions()))  // convert user descriptions to the specified format
-                .collect(Collectors.joining());
-
         for (java.io.File file:files) {  // run through all the files
             String fileName = file.getName();  // get file name
             // Skip temporary Office files (should already be filtered, but double-check)
@@ -138,9 +104,7 @@ public class IndexController {
 
         Map<String, Object> response = new HashMap<>();
         response.put("files", fileList);
-        response.put("users", userDTOs);  // Use DTOs instead of entities
         response.put("languages", languages);
-        response.put("tooltip", tooltip);
         response.put("serverVersion", serverVersion);
         response.put("enableForgotten", Boolean.valueOf(enableForgotten));
         response.put("docserviceApiUrl", urlManager.getDocumentServerApiUrl());

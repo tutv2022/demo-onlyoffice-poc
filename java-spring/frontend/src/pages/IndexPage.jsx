@@ -6,9 +6,7 @@ import './IndexPage.css';
 const IndexPage = () => {
   const navigate = useNavigate();
   const [files, setFiles] = useState([]);
-  const [users, setUsers] = useState([]);
   const [languages, setLanguages] = useState({});
-  const [selectedUser, setSelectedUser] = useState('1');
   const [selectedLang, setSelectedLang] = useState('en');
   const [withSample, setWithSample] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -23,11 +21,7 @@ const IndexPage = () => {
       const response = await apiService.getIndexData();
       const data = response.data;
       setFiles(data.files || []);
-      setUsers(data.users || []);
       setLanguages(data.languages || {});
-      if (data.users && data.users.length > 0) {
-        setSelectedUser(String(data.users[0].id));
-      }
     } catch (error) {
       console.error('Error loading data:', error);
     } finally {
@@ -395,34 +389,19 @@ const IndexPage = () => {
                       </label>
                     </div>
 
-                    <table className="user-block-table" cellSpacing="0" cellPadding="0">
-                      <tbody>
-                        <tr>
-                          <td valign="middle">
-                            <span className="select-user">Username</span>
-                            <select className="select-user" value={selectedUser} onChange={(e) => setSelectedUser(e.target.value)}>
-                              {users.map((user) => (
-                                <option key={user.id} value={user.id}>
-                                  {user.name}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td valign="middle">
-                            <span className="select-user">Language</span>
-                            <select className="select-user" value={selectedLang} onChange={(e) => setSelectedLang(e.target.value)}>
-                              {Object.entries(languages).map(([key, value]) => (
-                                <option key={key} value={key}>
-                                  {value}
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    <div className="lang-block">
+                      <span>Language</span>
+                      <select
+                        value={selectedLang}
+                        onChange={(e) => setSelectedLang(e.target.value)}
+                      >
+                        {Object.entries(languages).map(([key, value]) => (
+                          <option key={key} value={key}>
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </div>
               </td>

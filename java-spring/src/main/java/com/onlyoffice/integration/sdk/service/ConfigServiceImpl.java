@@ -21,10 +21,7 @@ package com.onlyoffice.integration.sdk.service;
 import com.google.gson.Gson;
 import com.onlyoffice.integration.documentserver.models.enums.Action;
 import com.onlyoffice.integration.documentserver.storage.FileStoragePathBuilder;
-import com.onlyoffice.integration.entities.Group;
-import com.onlyoffice.integration.entities.Permission;
 import com.onlyoffice.integration.sdk.manager.UrlManager;
-import com.onlyoffice.integration.services.UserServices;
 import com.onlyoffice.manager.document.DocumentManager;
 import com.onlyoffice.manager.security.JwtManager;
 import com.onlyoffice.manager.settings.SettingsManager;
@@ -34,7 +31,6 @@ import com.onlyoffice.model.documenteditor.config.document.Info;
 import com.onlyoffice.model.documenteditor.config.document.Permissions;
 import com.onlyoffice.model.documenteditor.config.document.ReferenceData;
 import com.onlyoffice.model.documenteditor.config.document.Type;
-import com.onlyoffice.model.documenteditor.config.document.permissions.CommentGroups;
 import com.onlyoffice.model.documenteditor.config.editorconfig.CoEditing;
 import com.onlyoffice.model.documenteditor.config.editorconfig.Customization;
 import com.onlyoffice.model.documenteditor.config.editorconfig.Embedded;
@@ -55,13 +51,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
 
 @Component
 public class ConfigServiceImpl extends DefaultConfigService implements ConfigService {
-
-    @Autowired
-    private UserServices userService;
 
     @Autowired
     private FileStoragePathBuilder storagePathBuilder;
@@ -77,7 +69,6 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
 
     @Override
     public Config createConfig(final String fileId, final Action action, final Type type) {
-        com.onlyoffice.integration.entities.User appUser = userService.getCurrentUser();
         Action currentAction = action;
         String fileName = getDocumentManager().getDocumentName(fileId);
         if (currentAction == null) {
@@ -94,19 +85,10 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
 
         Config config = super.createConfig(fileId, mode, type);
 
-        if (!currentAction.equals(Action.view)
-                && appUser.getPermissions().getSubmitForm()) {
-            config.getEditorConfig().getCustomization().setSubmitForm(true);
-        }
-
         Permissions permissions = config.getDocument().getPermissions();
         permissions = updatePermissions(permissions, currentAction, isEditable);
 
         config.getDocument().setPermissions(permissions);
-
-        if (appUser.getName().equals("Anonymous")) {
-            config.getEditorConfig().setCreateUrl(null);
-        }
 
         if (getSettingsManager().isSecurityEnabled()) {
             config.setToken(getJwtManager().createToken(config));
@@ -136,13 +118,11 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
 
     @Override
     public Info getInfo(final String fileId) {
-        com.onlyoffice.integration.entities.User appUser = userService.getCurrentUser();
-
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("EEE MMM dd yyyy", Locale.US);
 
         return Info.builder()
                 .owner("Me")
-                .favorite(appUser.getFavorite())
+                .favorite(false)
                 .uploaded(simpleDateFormat.format(new Date(
                         new File(storagePathBuilder.getFileLocation(fileId)).lastModified())
                 ))
@@ -151,105 +131,61 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
 
     @Override
     public Permissions getPermissions(final String fileId) {
-        com.onlyoffice.integration.entities.User appUser = userService.getCurrentUser();
-
-        if (appUser == null) {
-            return null;
-        }
-
-        Permission userPermissions = appUser.getPermissions();
-
+        // Return default permissions - allow all actions
         return Permissions.builder()
-                .chat(userPermissions.getChat())
-                .comment(userPermissions.getComment())
-                .commentGroups(getCommentGroups(userPermissions))
-                .copy(userPermissions.getCopy())
-                .download(userPermissions.getDownload())
-                .edit(userPermissions.getEdit())
-                .fillForms(userPermissions.getFillForms())
-                .modifyContentControl(userPermissions.getModifyContentControl())
-                .modifyFilter(userPermissions.getModifyFilter())
-                .print(userPermissions.getPrint())
-                .protect(userPermissions.getProtect())
-                .review(userPermissions.getReview())
-                .reviewGroups(getReviewGroups(userPermissions))
-                .userInfoGroups(getUserInfoGroups(userPermissions))
+                .chat(true)
+                .comment(true)
+                .commentGroups(null)
+                .copy(true)
+                .download(true)
+                .edit(true)
+                .fillForms(true)
+                .modifyContentControl(true)
+                .modifyFilter(true)
+                .print(true)
+                .protect(true)
+                .review(true)
+                .reviewGroups(new ArrayList<>())
+                .userInfoGroups(new ArrayList<>())
                 .build();
     }
 
     @Override
     public List<Template> getTemplates(final String fileId) {
-        com.onlyoffice.integration.entities.User appUser = userService.getCurrentUser();
+        String fileName = getDocumentManager().getDocumentName(fileId);
 
-        if (!appUser.getName().equals("Anonymous")) {
-
-            String fileName = getDocumentManager().getDocumentName(fileId);
-
-            return List.of(
-                    Template.builder()
-                            .image("")
-                            .title("Blank")
-                            .url(getUrlManager().getCreateUrl(fileName))
-                            .build(), // create a blank template
-                    Template.builder()
-                            .image(urlManager.getTemplateImageUrl(fileName))
-                            .title("With sample content")
-                            .url(urlManager.getCreateSampleUrl(fileName))
-                            .build()// create a template with sample content using the template image
-            );
-        }
-
-        return null;
+        return List.of(
+                Template.builder()
+                        .image("")
+                        .title("Blank")
+                        .url(getUrlManager().getCreateUrl(fileName))
+                        .build(), // create a blank template
+                Template.builder()
+                        .image(urlManager.getTemplateImageUrl(fileName))
+                        .title("With sample content")
+                        .url(urlManager.getCreateSampleUrl(fileName))
+                        .build()// create a template with sample content using the template image
+        );
     }
 
     @Override
     public User getUser() {
-        com.onlyoffice.integration.entities.User appUser = userService.getCurrentUser();
-
-        if (appUser == null) {
-            return null;
-        }
-
-        User user = User.builder()
-                .id(String.valueOf(appUser.getId()))
-                .name(appUser.getName())
-                .group(appUser.getGroup().getName())
+        // Return a default user
+        return User.builder()
+                .id("1")
+                .name("User")
+                .group("")
                 .build();
-
-        if (appUser.getAvatar()) {
-            user.setImage(storagePathBuilder.getServerUrl(false)
-                    + "/css/img/uid-"
-                    + appUser.getId()
-                    + ".png"
-            );
-        }
-
-        return user;
     }
 
     @Override
     public Customization getCustomization(final String fileId) {
-        com.onlyoffice.integration.entities.User appUser = userService.getCurrentUser();
-
         Goback goback = Goback.builder()
-                .url(getUrlManager().getGobackUrl(fileId))
+                .url("")
                 .build();
-
-
-        if (appUser != null && appUser.getGoback() != null) {
-            goback.setText(appUser.getGoback().getText());
-            goback.setBlank(appUser.getGoback().getBlank());
-        } else {
-            goback.setUrl("");
-        }
 
         Close close = Close.builder()
             .build();
-
-        if (appUser != null && appUser.getClose() != null) {
-            close.setText(appUser.getClose().getText());
-            close.setVisible(appUser.getClose().getVisible());
-        }
 
         Customization customization = Customization.builder()
                 .autosave(false) // Disable the Autosave menu option
@@ -272,15 +208,7 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
 
     @Override
     public CoEditing getCoEditing(final String fileId, final Mode mode, final Type type) {
-        com.onlyoffice.integration.entities.User appUser = userService.getCurrentUser();
-
-        if (mode.equals(Mode.VIEW) && appUser.getName().equals("Anonymous")) {
-            return CoEditing.builder()
-                    .mode(com.onlyoffice.model.documenteditor.config.editorconfig.coediting.Mode.STRICT)
-                    .change(false)
-                    .build();
-        }
-
+        // Return null to use default co-editing mode
         return null;
     }
 
@@ -296,65 +224,6 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
                    .build();
     }
 
-    private CommentGroups getCommentGroups(final Permission userPermissions) {
-        CommentGroups commentGroups = new CommentGroups();
-
-        List<String> edit = userPermissions.getCommentsEditGroups().stream()
-                .filter(commentGroup -> !commentGroup.getName().equals("NULL"))
-                .map(Group::getName)
-                .collect(Collectors.toList());
-
-        if (edit != null && edit.size() > 0) {
-            commentGroups.setEdit(edit);
-        }
-
-        List<String> view = userPermissions.getCommentsViewGroups().stream()
-                .filter(commentGroup -> !commentGroup.getName().equals("NULL"))
-                .map(Group::getName)
-                .collect(Collectors.toList());
-
-        if (view != null && view.size() > 0) {
-            commentGroups.setView(view
-            );
-        }
-
-        List<String> remove = userPermissions.getCommentsRemoveGroups().stream()
-                .filter(commentGroup -> !commentGroup.getName().equals("NULL"))
-                .map(Group::getName)
-                .collect(Collectors.toList());
-
-        if (remove != null && remove.size() > 0) {
-            commentGroups.setRemove(remove);
-        }
-
-        return commentGroups;
-    }
-
-    private List<String> getReviewGroups(final Permission userPermissions) {
-        List<String> reviewGroups = new ArrayList<>();
-
-        if (userPermissions.getReviewGroups() != null) {
-            reviewGroups = userPermissions.getReviewGroups().stream()
-                    .filter(commentGroup -> !commentGroup.getName().equals("NULL"))
-                    .map(Group::getName)
-                    .collect(Collectors.toList());
-        }
-
-        return reviewGroups != null && reviewGroups.size() > 0 ? reviewGroups : null;
-    }
-
-    private List<String> getUserInfoGroups(final Permission userPermissions) {
-        List<String> userInfoGroups = new ArrayList<>();
-
-        if (userPermissions.getUserInfoGroups() != null) {
-            userInfoGroups = userPermissions.getUserInfoGroups().stream()
-                    .filter(commentGroup -> !commentGroup.getName().equals("NULL"))
-                    .map(Group::getName)
-                    .collect(Collectors.toList());
-        }
-
-        return userInfoGroups != null && userInfoGroups.size() > 0 ? userInfoGroups : null;
-    }
 
     private Permissions updatePermissions(final Permissions permissions, final Action action,
                                           final Boolean isEditable) {

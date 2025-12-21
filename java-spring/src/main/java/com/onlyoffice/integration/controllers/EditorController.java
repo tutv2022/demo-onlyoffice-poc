@@ -22,13 +22,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.onlyoffice.integration.documentserver.models.enums.Action;
 import com.onlyoffice.integration.documentserver.storage.FileStoragePathBuilder;
-import com.onlyoffice.integration.dto.Mentions;
-import com.onlyoffice.integration.dto.Protect;
-import com.onlyoffice.integration.dto.UserInfo;
-import com.onlyoffice.integration.entities.User;
 import com.onlyoffice.integration.sdk.manager.UrlManager;
 import com.onlyoffice.integration.sdk.service.ConfigService;
-import com.onlyoffice.integration.services.UserServices;
 import com.onlyoffice.manager.security.JwtManager;
 import com.onlyoffice.manager.settings.SettingsManager;
 import com.onlyoffice.model.documenteditor.Config;
@@ -50,9 +45,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
-
-import static com.onlyoffice.integration.documentserver.util.Constants.ANONYMOUS_USER_ID;
 
 @RestController
 @RequestMapping("/api")
@@ -66,9 +58,6 @@ public class EditorController {
 
     @Autowired
     private JwtManager jwtManager;
-
-    @Autowired
-    private UserServices userService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -112,13 +101,6 @@ public class EditorController {
             }
         }
 
-        Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
-
-        // if the user is not present, return error
-        if (!optionalUser.isPresent()) {
-            return ResponseEntity.badRequest().build();
-        }
-
         Config config = configService.createConfig(
                 fileName,
                 action,
@@ -140,59 +122,12 @@ public class EditorController {
         response.put("dataInsertImage", getInsertImage());
         response.put("dataDocument", getCompareFile());
         response.put("dataSpreadsheet", getSpreadsheet());
-        response.put("usersForMentions", getUserMentions(uid));
-        response.put("usersInfo", getUsersInfo(uid));
-        response.put("usersForProtect", getUserProtect(uid));
+        response.put("usersForMentions", new ArrayList<>());
+        response.put("usersInfo", new ArrayList<>());
+        response.put("usersForProtect", new ArrayList<>());
 
         return ResponseEntity.ok(response);
     }
-
-    private List<Mentions> getUserMentions(final String uid) {  // get user data for mentions
-        List<Mentions> usersForMentions = new ArrayList<>();
-        if (uid != null && !uid.equals("4")) {
-            List<User> list = userService.findAll();
-            for (User u : list) {
-                if (u.getId() != Integer.parseInt(uid) && u.getId() != ANONYMOUS_USER_ID) {
-
-                    // user data includes user names and emails
-                    usersForMentions.add(new Mentions(u.getName(), u.getEmail()));
-                }
-            }
-        }
-
-        return usersForMentions;
-    }
-
-    private List<UserInfo> getUsersInfo(final String uid) {  // get user data for mentions
-        List<UserInfo> usersInfo = new ArrayList<>();
-        if (uid != null && !uid.equals("4")) {
-            List<User> list = userService.findAll();
-            for (User u : list) {
-                String image = u.getAvatar() ? storagePathBuilder.getServerUrl(false)
-                        + "/css/img/uid-"
-                        + u.getId() + ".png" : null;
-                usersInfo.add(new UserInfo(u.getId(), u.getName(), u.getEmail(), image));
-            }
-        }
-        return usersInfo;
-    }
-
-    private List<Protect> getUserProtect(final String uid) {  // get user data for protect
-        List<Protect> usersForProtect = new ArrayList<>();
-        if (uid != null && !uid.equals("4")) {
-            List<User> list = userService.findAll();
-            for (User u : list) {
-                if (u.getId() != Integer.parseInt(uid) && u.getId() != ANONYMOUS_USER_ID) {
-
-                    // user data includes user names, IDs and emails
-                    usersForProtect.add(new Protect(u.getId(), u.getName(), u.getEmail()));
-                }
-            }
-        }
-
-        return usersForProtect;
-    }
-
 
     @SneakyThrows
     private String getInsertImage() {  // get an image that will be inserted into the document
