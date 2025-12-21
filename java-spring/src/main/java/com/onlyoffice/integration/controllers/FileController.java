@@ -261,7 +261,18 @@ public class FileController {
 
                 ConvertResponse convertResponse = convertService.processConvert(convertRequest, fileName);
 
-                if (convertResponse.getError() != null || convertResponse.getFileUrl()  == null) {
+                // If there's an error, return it immediately
+                if (convertResponse.getError() != null) {
+                    return objectMapper.writeValueAsString(convertResponse);
+                }
+
+                // If conversion is still in progress (has percent but no fileUrl yet), return progress
+                if (convertResponse.getFileUrl() == null && convertResponse.getPercent() != null) {
+                    return objectMapper.writeValueAsString(convertResponse);
+                }
+
+                // If no fileUrl and no percent, return error
+                if (convertResponse.getFileUrl() == null) {
                     return objectMapper.writeValueAsString(convertResponse);
                 }
 
@@ -271,8 +282,8 @@ public class FileController {
                 if (!new FormatsList(documentManager.getFormats()).getFormats().stream().anyMatch(
                         f -> newFileType.equals(f.getName()) && f.getType() != null)
                     ) {
-                        return "{ \"percent\" : \"100\", \"filename\" : \"" + newFileUri
-                                     + "\", \"error\":\"FileTypeIsNotSupported\"}";
+                    return "{ \"percent\" : \"100\", \"filename\" : \"" + newFileUri
+                                 + "\", \"error\":\"FileTypeIsNotSupported\"}";
                 }
 
                 /* get a file name of an internal file extension with an index if the file
@@ -304,15 +315,27 @@ public class FileController {
                         return correctedName;
                     }
                 });
-            }
 
-            // create meta information about the converted file with the user ID and name specified
-            return createUserMetadata(uid, fileName);
+                // create meta information about the converted file with the user ID and name specified
+                return createUserMetadata(uid, fileName);
+            } else {
+                // File cannot be converted
+                return "{ \"error\": \"File type cannot be converted to " + conversionExtension + "\"}";
+            }
         } catch (Exception e) {
             e.printStackTrace();
+            log.error("Error converting file: {}", fileName, e);
+
+            // Escape JSON special characters in error message
+            String errorMessage = e.getMessage() != null ? e.getMessage()
+                    .replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t") : "Unknown error";
 
             // if the operation of file converting is unsuccessful, an error occurs
-            return "{ \"error\": \"" + e.getMessage() + "\"}";
+            return "{ \"error\": \"" + errorMessage + "\"}";
         }
     }
 

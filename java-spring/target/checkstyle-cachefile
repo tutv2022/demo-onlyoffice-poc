@@ -1,12 +1,11 @@
-#Sun Dec 21 19:10:32 GMT+07:00 2025
+#Sun Dec 21 22:54:23 GMT+07:00 2025
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/ExampleData.java=1763733035000
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/IntegrationApplication.java=1766313506437
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/IntegrationConfiguration.java=1766313174346
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/IntegrationConfiguration.java=1766332430783
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/DocumentServerController.java=1766314772055
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/EditorController.java=1766314082203
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/FileController.java=1766317947098
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/ForgottenController.java=1766311996152
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/FrontendController.java=1766313174346
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/FileController.java=1766331280489
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/ForgottenController.java=1766332458529
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/IndexController.java=1766312492826
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/documentserver/managers/callback/CallbackManager.java=1763733035000
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/documentserver/managers/callback/DefaultCallbackManager.java=1765872277428
@@ -52,8 +51,8 @@
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/services/GroupServices.java=1763733035000
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/services/PermissionServices.java=1763733035000
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/services/UserServices.java=1763733035000
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/util/TemplateFileGenerator.java=1766319026641
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/resources/application.properties=1766317547603
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/util/TemplateFileGenerator.java=1766319043757
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/resources/application.properties=1766329090286
 configuration*?=E08686CCAA4EE4E6306F6C22DAA5CBF9BA9EF711
 module-resource*?\:checkstyle-suppressions.xml=EBB09A9AD8A4387265FA57232B5551CBF438C627
 module-resource*?\:checkstyle-xpath-suppressions.xml=75D57A1BC1D03ABA9C9A8ED9E954053812AC2671

@@ -15,7 +15,10 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    assetsDir: 'assets'
-  }
+    assetsDir: 'assets',
+    // Copy public folder contents to dist root
+    copyPublicDir: true
+  },
+  publicDir: 'public'
 });
 

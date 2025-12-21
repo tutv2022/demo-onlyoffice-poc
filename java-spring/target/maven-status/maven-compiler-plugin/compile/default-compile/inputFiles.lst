@@ -19,7 +19,6 @@
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/dto/Reference.java
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/services/UserServices.java
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/ForgottenController.java
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/FrontendController.java
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/documentserver/managers/callback/DefaultCallbackManager.java
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/entities/Close.java
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/documentserver/managers/history/DefaultHistoryManager.java

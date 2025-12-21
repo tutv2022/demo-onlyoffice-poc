@@ -67,7 +67,8 @@ public class IntegrationConfiguration implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(final ResourceHandlerRegistry registry) {
-        // Serve frontend static assets (JS, CSS, etc.)
+        // Serve frontend static assets (JS, CSS, etc.) from frontend/dist
+        // This is a microservice - frontend is served separately
         String frontendDistPath = Paths.get("frontend", "dist")
                 .toAbsolutePath().toString();
         registry.addResourceHandler("/assets/**")
@@ -75,13 +76,10 @@ public class IntegrationConfiguration implements WebMvcConfigurer {
                         + "/assets/")
                 .setCachePeriod(CACHE_PERIOD_ONE_HOUR);
 
-        // Keep existing static resources (CSS, images, etc.)
+        // Serve CSS and images from frontend public folder (built into dist)
         registry.addResourceHandler("/css/**")
-                .addResourceLocations("classpath:/static/css/");
-        registry.addResourceHandler("/scripts/**")
-                .addResourceLocations("classpath:/static/scripts/");
-        registry.addResourceHandler("/favicon.ico")
-                .addResourceLocations("classpath:/static/favicon.ico");
+                .addResourceLocations("file:" + frontendDistPath + "/css/")
+                .setCachePeriod(CACHE_PERIOD_ONE_HOUR);
     }
 
     @Bean

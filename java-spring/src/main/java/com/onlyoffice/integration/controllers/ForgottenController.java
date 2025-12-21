@@ -21,25 +21,28 @@ package com.onlyoffice.integration.controllers;
 import com.onlyoffice.integration.dto.ForgottenFile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import com.onlyoffice.manager.document.DocumentManager;
 import com.onlyoffice.model.commandservice.CommandRequest;
 import com.onlyoffice.model.commandservice.CommandResponse;
 import com.onlyoffice.model.commandservice.commandrequest.Command;
-import com.onlyoffice.manager.document.DocumentManager;
 import com.onlyoffice.service.command.CommandService;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
-@Controller
+@RestController
+@RequestMapping("/api")
 public class ForgottenController {
     @Value("${server.version}")
     private String serverVersion;
@@ -54,16 +57,18 @@ public class ForgottenController {
     private DocumentManager documentManager;
 
     @GetMapping("${url.forgotten}")
-    public String index(final Model model) {
+    public ResponseEntity<Map<String, Object>> index() {
+        Map<String, Object> response = new HashMap<>();
+
         if (!forgottenEnabled()) {
-            model.addAttribute("error", "The forgotten page is disabled");
-            return "error.html";
+            response.put("error", "The forgotten page is disabled");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
         }
 
-        model.addAttribute("files", getForgottenFiles());
-        model.addAttribute("serverVersion", serverVersion);
+        response.put("files", getForgottenFiles());
+        response.put("serverVersion", serverVersion);
 
-        return "forgotten.html";
+        return ResponseEntity.ok(response);
     }
 
     private ArrayList<ForgottenFile> getForgottenFiles() {
@@ -109,7 +114,7 @@ public class ForgottenController {
                 .key(filename)
                 .build();
 
-            CommandResponse commandResponse = commandService.processCommand(commandRequest, null);
+            commandService.processCommand(commandRequest, null);
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         } catch (Exception e) {
             e.printStackTrace();
