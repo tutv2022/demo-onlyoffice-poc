@@ -217,7 +217,7 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
                 .build();
 
         if (appUser.getAvatar()) {
-            user.setImage(storagePathBuilder.getServerUrl(true)
+            user.setImage(storagePathBuilder.getServerUrl(false)
                     + "/css/img/uid-"
                     + appUser.getId()
                     + ".png"

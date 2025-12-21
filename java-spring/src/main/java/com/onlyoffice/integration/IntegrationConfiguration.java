@@ -38,17 +38,51 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.annotation.PostConstruct;
+import java.nio.file.Paths;
 
 @Configuration
-public class IntegrationConfiguration {
+public class IntegrationConfiguration implements WebMvcConfigurer {
+
+    private static final int CACHE_PERIOD_ONE_HOUR = 3600;
 
     @Value("${files.storage}")
     private String storageAddress;
 
     @Autowired
     private FileStoragePathBuilder storagePathBuilder;
+
+    @Override
+    public void addCorsMappings(final CorsRegistry registry) {
+        registry.addMapping("/api/**")
+                .allowedOriginPatterns("*")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(true);
+    }
+
+    @Override
+    public void addResourceHandlers(final ResourceHandlerRegistry registry) {
+        // Serve frontend static assets (JS, CSS, etc.)
+        String frontendDistPath = Paths.get("frontend", "dist")
+                .toAbsolutePath().toString();
+        registry.addResourceHandler("/assets/**")
+                .addResourceLocations("file:" + frontendDistPath
+                        + "/assets/")
+                .setCachePeriod(CACHE_PERIOD_ONE_HOUR);
+
+        // Keep existing static resources (CSS, images, etc.)
+        registry.addResourceHandler("/css/**")
+                .addResourceLocations("classpath:/static/css/");
+        registry.addResourceHandler("/scripts/**")
+                .addResourceLocations("classpath:/static/scripts/");
+        registry.addResourceHandler("/favicon.ico")
+                .addResourceLocations("classpath:/static/favicon.ico");
+    }
 
     @Bean
     public ModelMapper mapper() {  // create the model mapper
@@ -83,16 +117,20 @@ public class IntegrationConfiguration {
     }
 
     @Bean
-    public RequestManager requestManager(final UrlManager urlManager,  final JwtManager jwtManager,
+    public RequestManager requestManager(final UrlManager urlManager,
+                                         final JwtManager jwtManager,
                                          final SettingsManager settingsManager) {
-        return new DefaultRequestManager(urlManager, jwtManager, settingsManager);
+        return new DefaultRequestManager(urlManager, jwtManager,
+                settingsManager);
     }
 
     @Bean
-    public ConvertService convertService(final DocumentManager documentManager, final UrlManager urlManager,
+    public ConvertService convertService(final DocumentManager documentManager,
+                                         final UrlManager urlManager,
                                          final RequestManager requestManager,
                                          final SettingsManager settingsManager) {
-        return new DefaultConvertService(documentManager, urlManager, requestManager, settingsManager);
+        return new DefaultConvertService(documentManager, urlManager,
+                requestManager, settingsManager);
     }
 
     @Bean

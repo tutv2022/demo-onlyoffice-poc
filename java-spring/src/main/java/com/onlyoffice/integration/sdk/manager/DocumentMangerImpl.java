@@ -92,19 +92,29 @@ public class DocumentMangerImpl extends DefaultDocumentManager implements Docume
 
         // run through all the stored files
         for (File file : storageMutator.getStoredFiles()) {
-            Map<String, Object> map = new LinkedHashMap<>();  // write all the parameters to the map
-            map.put("version", storagePathBuilder.getFileVersion(file.getName(), false));
-            map.put("id", generateRevisionId(storagePathBuilder.getStorageLocation()
-                            + "/" + file.getName() + "/"
-                            + Paths.get(storagePathBuilder.getFileLocation(file.getName()))
-                            .toFile()
-                            .lastModified()));
-            map.put("contentLength", new BigDecimal(String.valueOf((file.length() / Double.valueOf(KILOBYTE_SIZE))))
-                    .setScale(2, RoundingMode.HALF_UP) + " KB");
-            map.put("pureContentLength", file.length());
-            map.put("title", file.getName());
-            map.put("updated", String.valueOf(new Date(file.lastModified())));
-            files.add(map);
+            String fileName = file.getName();
+            // Skip temporary Office files (should already be filtered, but double-check)
+            if (fileName.startsWith("~$") || fileName.startsWith("~")) {
+                continue;
+            }
+            try {
+                Map<String, Object> map = new LinkedHashMap<>();  // write all the parameters to the map
+                map.put("version", storagePathBuilder.getFileVersion(fileName, false));
+                map.put("id", generateRevisionId(storagePathBuilder.getStorageLocation()
+                                + "/" + fileName + "/"
+                                + Paths.get(storagePathBuilder.getFileLocation(fileName))
+                                .toFile()
+                                .lastModified()));
+                map.put("contentLength", new BigDecimal(String.valueOf((file.length() / Double.valueOf(KILOBYTE_SIZE))))
+                        .setScale(2, RoundingMode.HALF_UP) + " KB");
+                map.put("pureContentLength", file.length());
+                map.put("title", fileName);
+                map.put("updated", String.valueOf(new Date(file.lastModified())));
+                files.add(map);
+            } catch (Exception e) {
+                // Skip files that cause errors (e.g., temporary files, corrupted files)
+                continue;
+            }
         }
 
         return files;

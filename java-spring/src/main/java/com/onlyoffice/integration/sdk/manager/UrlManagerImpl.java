@@ -52,7 +52,15 @@ public class UrlManagerImpl extends DefaultUrlManager implements UrlManager {
 
     @Override
     public String getFileUrl(final String fileId) {
-        return getDownloadUrl(fileId, true);
+        // Check if DocumentServer is on localhost (not in Docker)
+        // If docservice.url contains localhost, use localhost for download URL too
+        String docserviceUrl = getSettingsManager().getSetting("url");
+        boolean docServerOnLocalhost = docserviceUrl != null
+                && (docserviceUrl.contains("localhost")
+                || docserviceUrl.contains("127.0.0.1"));
+        // If DocumentServer is on localhost, it can't access host.docker.internal
+        // So use false to get the request URL (localhost:4000)
+        return getDownloadUrl(fileId, !docServerOnLocalhost);
     }
 
     @Override
@@ -108,7 +116,7 @@ public class UrlManagerImpl extends DefaultUrlManager implements UrlManager {
 
     public String getTemplateImageUrl(final String fileName) {
         DocumentType documentType = documentManager.getDocumentType(fileName);  // get the file type
-        String path = storagePathBuilder.getServerUrl(true);  // get server URL
+        String path = storagePathBuilder.getServerUrl(false);  // get server URL for browser
         switch (documentType) {
             case WORD: // get URL to the template image for the word document type
                 return path + "/css/img/file_docx.svg";
@@ -123,10 +131,11 @@ public class UrlManagerImpl extends DefaultUrlManager implements UrlManager {
 
     // get URL to download a file
     private String getDownloadUrl(final String fileName, final Boolean isServer) {
-        String serverPath = storagePathBuilder.getServerUrl(isServer);
+        Boolean isServer2 = true;
+        String serverPath = storagePathBuilder.getServerUrl(isServer2);
         String storageAddress = storagePathBuilder.getStorageLocation();
         try {
-            String userAddress = isServer ? "&userAddress=" + URLEncoder
+            String userAddress = isServer2 ? "&userAddress=" + URLEncoder
                     .encode(storageAddress, java.nio.charset.StandardCharsets.UTF_8.toString()) : "";
             String query = downloadUrl + "?fileName="
                     + URLEncoder.encode(fileName, java.nio.charset.StandardCharsets.UTF_8.toString())
@@ -141,7 +150,7 @@ public class UrlManagerImpl extends DefaultUrlManager implements UrlManager {
     // get URL to the created file
     private String getCreateUrl(final String fileName, final Boolean sample) {
         String fileExt = documentManager.getExtension(fileName);
-        String url = storagePathBuilder.getServerUrl(true)
+        String url = storagePathBuilder.getServerUrl(false)
                 + "/create?fileExt=" + fileExt + "&sample=" + sample;
         return url;
     }

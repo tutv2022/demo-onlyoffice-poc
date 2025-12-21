@@ -37,12 +37,12 @@ import lombok.SneakyThrows;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,8 +54,8 @@ import java.util.Optional;
 
 import static com.onlyoffice.integration.documentserver.util.Constants.ANONYMOUS_USER_ID;
 
-@CrossOrigin("*")
-@Controller
+@RestController
+@RequestMapping("/api")
 public class EditorController {
 
     @Value("${files.docservice.languages}")
@@ -84,13 +84,14 @@ public class EditorController {
 
     @GetMapping(path = "${url.editor}")
     // process request to open the editor page
-    public String index(@RequestParam("fileName") final String fileName,
-                        @RequestParam(value = "action", required = false) final String actionParam,
-                        @RequestParam(value = "type", required = false) final String typeParam,
-                        @RequestParam(value = "actionLink", required = false) final String actionLink,
-                        @CookieValue(value = "uid") final String uid,
-                        @CookieValue(value = "ulang") final String lang,
-                        final Model model) throws JsonProcessingException {
+    public ResponseEntity<Map<String, Object>> index(
+            @RequestParam("fileName") final String fileName,
+            @RequestParam(value = "action", required = false) final String actionParam,
+            @RequestParam(value = "type", required = false) final String typeParam,
+            @RequestParam(value = "actionLink", required = false) final String actionLink,
+            @CookieValue(value = "uid", required = false, defaultValue = "1") final String uid,
+            @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang)
+            throws JsonProcessingException {
         Action action = null;
         Type type = Type.DESKTOP;
         Locale locale = new Locale("en");
@@ -113,9 +114,9 @@ public class EditorController {
 
         Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
 
-        // if the user is not present, return the ONLYOFFICE start page
+        // if the user is not present, return error
         if (!optionalUser.isPresent()) {
-            return "index.html";
+            return ResponseEntity.badRequest().build();
         }
 
         Config config = configService.createConfig(
@@ -133,29 +134,17 @@ public class EditorController {
         config.getEditorConfig().setActionLink(actionData);
         config.getEditorConfig().setLang(locale.toLanguageTag());
 
-        model.addAttribute("model", config);
+        Map<String, Object> response = new HashMap<>();
+        response.put("model", config);
+        response.put("docserviceApiUrl", urlManager.getDocumentServerApiUrl());
+        response.put("dataInsertImage", getInsertImage());
+        response.put("dataDocument", getCompareFile());
+        response.put("dataSpreadsheet", getSpreadsheet());
+        response.put("usersForMentions", getUserMentions(uid));
+        response.put("usersInfo", getUsersInfo(uid));
+        response.put("usersForProtect", getUserProtect(uid));
 
-        // create the document service api URL and add it to the model
-        model.addAttribute("docserviceApiUrl", urlManager.getDocumentServerApiUrl());
-
-        // get an image and add it to the model
-        model.addAttribute("dataInsertImage",  getInsertImage());
-
-        // get a document for comparison and add it to the model
-        model.addAttribute("dataDocument",  getCompareFile());
-
-        // get recipients data for mail merging and add it to the model
-        model.addAttribute("dataSpreadsheet", getSpreadsheet());
-
-        // get user data for mentions and add it to the model
-        model.addAttribute("usersForMentions", getUserMentions(uid));
-
-        model.addAttribute("usersInfo", getUsersInfo(uid));
-
-        // get user data for protect and add it to the model
-        model.addAttribute("usersForProtect", getUserProtect(uid));
-
-        return "editor.html";
+        return ResponseEntity.ok(response);
     }
 
     private List<Mentions> getUserMentions(final String uid) {  // get user data for mentions
@@ -179,8 +168,9 @@ public class EditorController {
         if (uid != null && !uid.equals("4")) {
             List<User> list = userService.findAll();
             for (User u : list) {
-                String image = u.getAvatar() ? storagePathBuilder.getServerUrl(true) + "/css/img/uid-"
-                + u.getId() + ".png" : null;
+                String image = u.getAvatar() ? storagePathBuilder.getServerUrl(false)
+                        + "/css/img/uid-"
+                        + u.getId() + ".png" : null;
                 usersInfo.add(new UserInfo(u.getId(), u.getName(), u.getEmail(), image));
             }
         }
@@ -208,7 +198,8 @@ public class EditorController {
     private String getInsertImage() {  // get an image that will be inserted into the document
         Map<String, Object> dataInsertImage = new HashMap<>();
         dataInsertImage.put("fileType", "svg");
-        dataInsertImage.put("url", storagePathBuilder.getServerUrl(true) + "/css/img/logo.svg");
+        dataInsertImage.put("url", storagePathBuilder.getServerUrl(false)
+                + "/css/img/logo.svg");
 
         // check if the document token is enabled
         if (settingsManager.isSecurityEnabled()) {
@@ -226,7 +217,8 @@ public class EditorController {
     private String getCompareFile() {
         Map<String, Object> dataDocument = new HashMap<>();
         dataDocument.put("fileType", "docx");
-        dataDocument.put("url", storagePathBuilder.getServerUrl(true) + "/assets?name=sample.docx");
+        dataDocument.put("url", storagePathBuilder.getServerUrl(false)
+                + "/assets?name=sample.docx");
 
         // check if the document token is enabled
         if (settingsManager.isSecurityEnabled()) {
@@ -242,7 +234,7 @@ public class EditorController {
     private String getSpreadsheet() {
         Map<String, Object> dataSpreadsheet = new HashMap<>();  // get recipients data for mail merging
         dataSpreadsheet.put("fileType", "csv");
-        dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(true) + "/csv");
+        dataSpreadsheet.put("url", storagePathBuilder.getServerUrl(false) + "/csv");
 
         // check if the document token is enabled
         if (settingsManager.isSecurityEnabled()) {

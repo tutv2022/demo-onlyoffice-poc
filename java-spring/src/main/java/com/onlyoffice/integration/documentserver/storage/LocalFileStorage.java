@@ -319,7 +319,19 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
     // get a collection of all the stored files
     public File[] getStoredFiles() {
         File file = new File(getStorageLocation());
-        File[] files = file.listFiles(pathname -> pathname.isFile());
+        File[] files = file.listFiles(pathname -> {
+            // Filter out temporary Office files (starting with ~$ or ~)
+            // and only include actual files
+            if (!pathname.isFile()) {
+                return false;
+            }
+            String fileName = pathname.getName();
+            // Exclude temporary files created by Microsoft Office
+            return !fileName.startsWith("~$") && !fileName.startsWith("~");
+        });
+        if (files == null) {
+            return new File[0];
+        }
         Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
         return files;
     }
@@ -390,7 +402,12 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
             path = Paths.get(historyPath);  // otherwise, get the path to the history directory
             if (!Files.exists(path)) {
                 return 1;  // if the history directory does not exist, then the file version is 1
+            }
         }
+
+        // Check if path exists before processing
+        if (!Files.exists(path)) {
+            return 1;  // if the history directory does not exist, then the file version is 1
         }
 
         // run through all the files in the history directory
@@ -403,7 +420,7 @@ public class LocalFileStorage implements FileStorageMutator, FileStoragePathBuil
                      and get its size which specifies the file version */
         } catch (IOException e) {
             e.printStackTrace();
-            return 0;
+            return 1;  // Return 1 instead of 0 if there's an error
         }
     }
 

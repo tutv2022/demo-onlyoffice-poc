@@ -18,6 +18,7 @@
 
 package com.onlyoffice.integration.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -38,8 +39,10 @@ public class User extends AbstractEntity {
     private String email;
     private Boolean favorite;
     @ManyToOne
+    @JsonIgnore
     private Group group;
     @OneToOne
+    @JsonIgnore
     private Permission permissions;
 //    @Column(columnDefinition = "CLOB")
     @ElementCollection

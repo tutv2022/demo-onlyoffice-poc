@@ -18,6 +18,7 @@
 
 package com.onlyoffice.integration.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -35,5 +36,6 @@ public class Group extends AbstractEntity {
     @Column(unique = true)
     private String name;
     @OneToMany(mappedBy = "group")
+    @JsonIgnore
     private List<User> users;
 }

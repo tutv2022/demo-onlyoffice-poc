@@ -18,6 +18,7 @@
 
 package com.onlyoffice.integration.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -44,14 +45,19 @@ public class Permission extends AbstractEntity {
     private Boolean chat = true;
     private Boolean templates = true;
     @ManyToMany
+    @JsonIgnore
     private List<Group> reviewGroups;
     @ManyToMany
+    @JsonIgnore
     private List<Group> commentsViewGroups;
     @ManyToMany
+    @JsonIgnore
     private List<Group> commentsEditGroups;
     @ManyToMany
+    @JsonIgnore
     private List<Group> commentsRemoveGroups;
     @ManyToMany
+    @JsonIgnore
     private List<Group> userInfoGroups;
     private Boolean protect = true;
 }

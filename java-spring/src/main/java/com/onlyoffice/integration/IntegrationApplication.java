@@ -18,14 +18,23 @@
 
 package com.onlyoffice.integration;
 
+import com.onlyoffice.integration.util.TemplateFileGenerator;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import java.nio.file.Paths;
 
 @SpringBootApplication
 public class IntegrationApplication {
 
-    // run the SpringApplication from the IntagrationApplication with the specified parameters
+    // run the SpringApplication from the IntagrationApplication
+    // with the specified parameters
     public static void main(final String[] args) {
+        // Generate template files if they don't exist
+        String resourcesPath = Paths.get("src", "main", "resources", "assets")
+                .toAbsolutePath().toString();
+        TemplateFileGenerator.generateTemplates(resourcesPath);
+
         SpringApplication.run(IntegrationApplication.class, args);
     }
 

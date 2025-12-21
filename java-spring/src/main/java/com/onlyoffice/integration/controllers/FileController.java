@@ -65,16 +65,14 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -88,8 +86,6 @@ import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -101,8 +97,8 @@ import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
-@CrossOrigin("*")
-@Controller
+@RestController
+@RequestMapping("/api")
 public class FileController {
 
     @Autowired
@@ -147,8 +143,9 @@ public class FileController {
         return "{ \"filename\": \"" + fullFileName + "\", \"documentType\": \"" + documentType + "\",\"percent\":100}";
     }
 
+    @GetMapping(path = "${url.download}")
     // download data from the specified file
-    private ResponseEntity<Resource> downloadFile(final String fileName) {
+    private ResponseEntity<Resource> downloadFile(@RequestParam("fileName") final String fileName) {
         Resource resource = storageMutator.loadFileAsResource(fileName);  // load the specified file as a resource
         String contentType = "application/octet-stream";
 
@@ -160,7 +157,9 @@ public class FileController {
                 .body(resource);
     }
 
-    private ResponseEntity<Resource> downloadSample(final String fileName) {
+
+//    @GetMapping(path = "${url.download}")
+    private ResponseEntity<Resource> downloadSample(@RequestParam("fileName") final String fileName) {
         String serverPath = System.getProperty("user.dir");
         String contentType = "application/octet-stream";
         String[] fileLocation = new String[] {serverPath, "src", "main", "resources", "assets", "document-templates",
@@ -200,9 +199,8 @@ public class FileController {
     }
 
     @PostMapping("/upload")
-    @ResponseBody
     public String upload(@RequestParam("file") final MultipartFile file,  // upload a file
-                             @CookieValue("uid") final String uid) {
+                             @CookieValue(value = "uid", required = false, defaultValue = "1") final String uid) {
         try {
             String fullFileName = file.getOriginalFilename();  // get file name
             String fileExtension = documentManager.getExtension(fullFileName);  // get file extension
@@ -239,9 +237,9 @@ public class FileController {
     }
 
     @PostMapping(path = "${url.converter}")
-    @ResponseBody
     public String convert(@RequestBody final Converter body,  // convert a file
-                          @CookieValue("uid") final String uid, @CookieValue("ulang") final String lang) {
+                          @CookieValue(value = "uid", required = false, defaultValue = "1") final String uid,
+                          @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang) {
         // get file name
         String fileName = body.getFileName();
         // get file password if it exists
@@ -319,7 +317,6 @@ public class FileController {
     }
 
     @PostMapping("/delete")
-    @ResponseBody
     public String delete(@RequestBody final Converter body) {  // delete a file
         try {
             String filename = body.getFileName();
@@ -368,35 +365,12 @@ public class FileController {
         }
     }
 
-    @GetMapping(path = "${url.download}")
-    public ResponseEntity<Resource> download(final HttpServletRequest request,  // download a file
-                                             @RequestParam("fileName") final String fileName,
-                                             @RequestParam(value = "userAddress", required = false)
-                                                 final String userAddress) {
-        try {
-            // check if a token is enabled or not
-            if (settingsManager.isSecurityEnabled() && userAddress != null) {
-                String header = request.getHeader(settingsManager.getSecurityHeader());
-                if (header != null && !header.isEmpty()) {
-                    String token = header
-                            .replace("Bearer ", "");  // token is the header without the Bearer prefix
-                    jwtManager.verify(token);  // read the token
-                } else {
-                    return null;
-                }
-            }
-            return downloadFile(fileName);  // download data from the specified file
-        } catch (Exception e) {
-            return null;
-        }
-    }
 
     @GetMapping("/create")
-    public String create(@RequestParam("fileExt")
+    public ResponseEntity<Map<String, String>> create(@RequestParam("fileExt")
                              final String fileExt, // create a sample file of the specified extension
                          @RequestParam(value = "sample", required = false) final Optional<Boolean> isSample,
-                         @CookieValue(value = "uid", required = false) final String uid,
-                         final Model model) {
+                         @CookieValue(value = "uid", required = false, defaultValue = "1") final String uid) {
         // specify if the sample data exists or not
         Boolean sampleData = (isSample.isPresent() && !isSample.isEmpty()) && isSample.get();
         if (fileExt != null) {
@@ -404,7 +378,7 @@ public class FileController {
                 Optional<User> user = userService.findUserById(Integer.parseInt(uid));  // find a user by their ID
                 if (!user.isPresent()) {
                     // if the user with the specified ID doesn't exist, an error occurs
-                    throw new RuntimeException("Could not fine any user with id = " + uid);
+                    throw new RuntimeException("Could not find any user with id = " + uid);
                 }
                 String fileName = documentManager.createDemo(fileExt,
                         sampleData,
@@ -413,14 +387,17 @@ public class FileController {
                 if (fileName == null || fileName.isBlank()) {
                     throw new RuntimeException("You must have forgotten to add asset files");
                 }
-                return "redirect:editor?action=edit&fileName=" + URLEncoder
-                        .encode(fileName, StandardCharsets.UTF_8);  // redirect the request
+                Map<String, String> response = new HashMap<>();
+                response.put("file", fileName);
+                response.put("filename", fileName);
+                return ResponseEntity.ok(response);
             } catch (Exception ex) {
-                model.addAttribute("error", ex.getMessage());
-                return "error.html";
+                Map<String, String> error = new HashMap<>();
+                error.put("error", ex.getMessage());
+                return ResponseEntity.badRequest().body(error);
             }
         }
-        return "redirect:/";
+        return ResponseEntity.badRequest().build();
     }
 
     @GetMapping("/assets")
@@ -435,45 +412,18 @@ public class FileController {
     }
 
     @GetMapping("/files")
-    @ResponseBody
-    public ArrayList<Map<String, Object>> files(@RequestParam(value = "fileId", required = false)
-                                                    final String fileId) {  // get files information
-        return fileId == null ? documentManager.getFilesInfo() : documentManager.getFilesInfo(fileId);
+    public ResponseEntity<ArrayList<Map<String, Object>>> files(
+            @RequestParam(value = "fileId", required = false) final String fileId) {
+        // get files information
+        return ResponseEntity.ok(fileId == null
+                ? documentManager.getFilesInfo()
+                : documentManager.getFilesInfo(fileId));
     }
 
-    @PostMapping(path = "${url.track}")
-    @ResponseBody
-    public String track(final HttpServletRequest request,  // track file changes
-                        @RequestParam("fileName") final String fileName,
-                        @RequestParam("userAddress") final String userAddress,
-                        @RequestBody final Callback body) {
-        Callback callback;
-        try {
-            String bodyString = objectMapper
-                    .writeValueAsString(body);  // write the request body to the object mapper as a string
-
-            if (bodyString.isEmpty()) {  // if the request body is empty, an error occurs
-                throw new RuntimeException("{\"error\":1,\"message\":\"Request payload is empty\"}");
-            }
-
-            String authorizationHeader = request.getHeader(settingsManager.getSecurityHeader());
-            callback = callbackService.verifyCallback(body, authorizationHeader);
-
-            callbackService.processCallback(callback, fileName);
-        } catch (Exception e) {
-            String message = e.getMessage();
-            if (!message.contains("\"error\":1")) {
-                e.printStackTrace();
-            }
-            return message;
-        }
-
-        return "{\"error\":\"0\"}";
-    }
 
     @PostMapping("/saveas")
-    @ResponseBody
-    public String saveAs(@RequestBody final SaveAs body, @CookieValue("uid") final String uid) {
+    public String saveAs(@RequestBody final SaveAs body,
+                         @CookieValue(value = "uid", required = false, defaultValue = "1") final String uid) {
         try {
             String fileName = documentManager.getCorrectName(body.getTitle());
 
@@ -506,7 +456,6 @@ public class FileController {
     }
 
     @PostMapping("/rename")
-    @ResponseBody
     public String rename(@RequestBody final Rename body) {
         CommandRequest commandRequest = CommandRequest.builder()
                 .key(body.getFileKey())
@@ -527,7 +476,6 @@ public class FileController {
     }
 
     @PostMapping("/reference")
-    @ResponseBody
     public String reference(@RequestBody final Reference body) {
         try {
             JSONParser parser = new JSONParser();
@@ -550,7 +498,11 @@ public class FileController {
 
             String link = body.getLink();
             if (fileName.equals("") && link != null) {
-                if (!link.contains(storagePathBuilder.getServerUrl(true))) {
+                // Check both server URLs (for DocumentServer and browser)
+                String serverUrlForDocServer = storagePathBuilder.getServerUrl(true);
+                String serverUrlForBrowser = storagePathBuilder.getServerUrl(false);
+                if (!link.contains(serverUrlForDocServer)
+                        && !link.contains(serverUrlForBrowser)) {
                     HashMap<String, String> data = new HashMap<>();
                     data.put("url", link);
                     return gson.toJson(data);
@@ -600,7 +552,9 @@ public class FileController {
             data.put("url", urlManager.getFileUrl(fileName));
             data.put("referenceData", referenceData);
             data.put("path", fileName);
-            data.put("link", storagePathBuilder.getServerUrl(true) + "/editor?fileName=" + fileName);
+            // Use browser-accessible URL for editor link
+            data.put("link", storagePathBuilder.getServerUrl(false)
+                    + "/editor?fileName=" + fileName);
 
             if (settingsManager.isSecurityEnabled()) {
                 String token = jwtManager.createToken(data);
@@ -614,21 +568,19 @@ public class FileController {
     }
 
     @GetMapping("/history")
-    @ResponseBody
-    public String history(@RequestParam("fileName") final String fileName) {
-        return historyManager.getHistory(fileName);
+    public ResponseEntity<String> history(@RequestParam("fileName") final String fileName) {
+        return ResponseEntity.ok(historyManager.getHistory(fileName));
     }
 
     @GetMapping("/historydata")
-    @ResponseBody
-    public String history(@RequestParam("fileName") final String fileName,
+    public ResponseEntity<String> history(@RequestParam("fileName") final String fileName,
                           @RequestParam("version") final String version) {
-        return historyManager.getHistoryData(fileName, version);
+        return ResponseEntity.ok(historyManager.getHistoryData(fileName, version));
     }
 
     @PutMapping("/restore")
-    @ResponseBody
-    public String restore(@RequestBody final Restore body, @CookieValue("uid") final Integer uid) {
+    public String restore(@RequestBody final Restore body,
+                          @CookieValue(value = "uid", required = false, defaultValue = "1") final Integer uid) {
         try {
             String sourceStringFile = storagePathBuilder.getFileLocation(body.getFileName());
             File sourceFile = new File(sourceStringFile);

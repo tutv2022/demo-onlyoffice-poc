@@ -1,0 +1,126 @@
+.index-page {
+  min-height: 100vh;
+}
+
+.center {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+header {
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 15px 0;
+}
+
+.main-nav img {
+  height: 30px;
+}
+
+.main {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+}
+
+.left-panel {
+  width: 300px;
+  background: #f5f5f5;
+  padding: 20px;
+  border-radius: 4px;
+}
+
+.right-panel {
+  flex: 1;
+}
+
+.help-block {
+  margin-bottom: 20px;
+}
+
+.help-block span {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.create-panel ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.try-editor {
+  padding: 8px 15px;
+  background: #007bff;
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.try-editor:hover {
+  background: #0056b3;
+}
+
+.upload-panel {
+  margin: 15px 0;
+}
+
+.file-upload {
+  display: inline-block;
+  padding: 8px 15px;
+  background: #28a745;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.user-block,
+.lang-block {
+  margin: 15px 0;
+}
+
+.user-block select,
+.lang-block select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+}
+
+.table-main {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-main th,
+.table-main td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.table-main tr {
+  cursor: pointer;
+}
+
+.table-main tr:hover {
+  background: #f5f5f5;
+}
+
+.table-main button {
+  margin-right: 5px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.loading {
+  text-align: center;
+  padding: 50px;
+  font-size: 18px;
+}
+
