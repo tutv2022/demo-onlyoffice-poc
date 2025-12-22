@@ -550,7 +550,7 @@ const IndexPage = () => {
                                   </td>
                                   <td className="contentCells contentCells-icon downloadContentCellShift">
                                     <a
-                                      href={`/download?fileName=${encodeURIComponent(file.name)}`}
+                                      href={apiService.downloadFile(file.name)}
                                       target="_blank"
                                       title="Download"
                                     >

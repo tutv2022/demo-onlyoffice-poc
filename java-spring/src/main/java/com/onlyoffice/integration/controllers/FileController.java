@@ -143,9 +143,9 @@ public class FileController {
         return "{ \"filename\": \"" + fullFileName + "\", \"documentType\": \"" + documentType + "\",\"percent\":100}";
     }
 
-    @GetMapping(path = "${url.download}")
-    // download data from the specified file
-    private ResponseEntity<Resource> downloadFile(@RequestParam("fileName") final String fileName) {
+    @GetMapping("/download")
+    // download data from the specified file (public API endpoint)
+    public ResponseEntity<Resource> downloadFile(@RequestParam("fileName") final String fileName) {
         Resource resource = storageMutator.loadFileAsResource(fileName);  // load the specified file as a resource
         String contentType = "application/octet-stream";
 
