@@ -38,6 +38,8 @@ import com.onlyoffice.integration.entities.User;
 import com.onlyoffice.integration.sdk.manager.DocumentManager;
 import com.onlyoffice.integration.sdk.service.ConfigService;
 import com.onlyoffice.integration.services.UserServices;
+import com.onlyoffice.integration.util.DocumentMetadataDetector;
+import com.onlyoffice.integration.util.DocumentMetadataDetector.ApplicationInfo;
 
 import com.onlyoffice.manager.request.RequestManager;
 import com.onlyoffice.manager.security.JwtManager;
@@ -63,6 +65,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -726,6 +729,213 @@ public class FileController {
             RefreshConfig error = new RefreshConfig();
             error.setError(e.getMessage());
             return ResponseEntity.internalServerError().body(error);
+        }
+    }
+
+    /**
+     * Get metadata information for a DOC or DOCX file, including
+     * the application that created it.
+     *
+     * @param fileName the name of the file
+     * @return ResponseEntity containing application metadata
+     */
+    @GetMapping("/metadata")
+    public ResponseEntity<Map<String, Object>> getFileMetadata(
+            @RequestParam("fileName") final String fileName) {
+        try {
+            Path filePath = Paths.get(storagePathBuilder.getFileLocation(fileName));
+            File file = filePath.toFile();
+
+            if (!file.exists()) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("error", "File not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+            }
+
+            // Check file type
+            String documentType = documentManager.getDocumentType(fileName).toString();
+            String fileNameLower = fileName.toLowerCase();
+
+            boolean isWord = "word".equalsIgnoreCase(documentType);
+            boolean isPDF = fileNameLower.endsWith(".pdf");
+
+            if (!isWord && !isPDF) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("error", "Metadata detection is only supported for "
+                        + "Word documents (.doc, .docx) and PDF files");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+            }
+
+            ApplicationInfo info = DocumentMetadataDetector.getApplicationInfo(filePath);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("fileName", fileName);
+            response.put("application", info.getApplication());
+            response.put("version", info.getVersion());
+            response.put("company", info.getCompany());
+
+            if (isPDF) {
+                // PDF-specific detection
+                response.put("isAdobeAcrobat",
+                        DocumentMetadataDetector.isPDFFromAdobeAcrobat(filePath));
+                response.put("isLibreOffice",
+                        DocumentMetadataDetector.isPDFFromLibreOffice(filePath));
+                response.put("isOnlyOffice",
+                        DocumentMetadataDetector.isPDFFromOnlyOffice(filePath));
+                response.put("isMicrosoft",
+                        DocumentMetadataDetector.isPDFFromMicrosoft(filePath));
+            } else {
+                // Word document detection
+                response.put("isMicrosoftWord",
+                        DocumentMetadataDetector.isMicrosoftWord(filePath));
+                response.put("isLibreOffice",
+                        DocumentMetadataDetector.isLibreOffice(filePath));
+                response.put("isOnlyOffice",
+                        DocumentMetadataDetector.isOnlyOffice(filePath));
+                response.put("isWPSOffice",
+                        DocumentMetadataDetector.isWPSOffice(filePath));
+                response.put("isGoogleDocs",
+                        DocumentMetadataDetector.isGoogleDocs(filePath));
+                response.put("isOpenOffice",
+                        DocumentMetadataDetector.isOpenOffice(filePath));
+            }
+
+            return ResponseEntity.ok(response);
+        } catch (IOException e) {
+            log.error("Error reading file metadata: {}", e.getMessage(), e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Failed to read file metadata: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        } catch (Exception e) {
+            log.error("Unexpected error: {}", e.getMessage(), e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Unexpected error: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+
+    /**
+     * Update metadata (application name, version, company) for a DOC, DOCX, or PDF file.
+     *
+     * @param fileName the name of the file
+     * @param requestBody map containing "applicationName", "version", "company" (all optional)
+     * @return ResponseEntity indicating success or error
+     */
+    @PutMapping("/metadata")
+    public ResponseEntity<Map<String, Object>> updateFileMetadata(
+            @RequestParam("fileName") final String fileName,
+            @RequestBody final Map<String, String> requestBody) {
+        try {
+            Path filePath = Paths.get(storagePathBuilder.getFileLocation(fileName));
+            File file = filePath.toFile();
+
+            if (!file.exists()) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("error", "File not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+            }
+
+            // Check file type
+            String documentType = documentManager.getDocumentType(fileName).toString();
+            String fileNameLower = fileName.toLowerCase();
+
+            boolean isWord = "word".equalsIgnoreCase(documentType);
+            boolean isPDF = fileNameLower.endsWith(".pdf");
+
+            if (!isWord && !isPDF) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("error", "Metadata update is only supported for "
+                        + "Word documents (.doc, .docx) and PDF files");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+            }
+
+            String applicationName = requestBody.get("applicationName");
+            String version = requestBody.get("version");
+            String company = requestBody.get("company");
+
+            // Update metadata (automatically detects format)
+            DocumentMetadataDetector.updateMetadata(filePath, applicationName, version, company);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("fileName", fileName);
+            response.put("message", "Metadata updated successfully");
+
+            return ResponseEntity.ok(response);
+        } catch (IOException e) {
+            log.error("Error updating file metadata: {}", e.getMessage(), e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Failed to update file metadata: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        } catch (Exception e) {
+            log.error("Unexpected error: {}", e.getMessage(), e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Unexpected error: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+    }
+
+    /**
+     * Inspect all metadata tags in a DOCX file to check for missing Producer information.
+     *
+     * @param fileName the name of the file
+     * @return ResponseEntity containing all metadata found
+     */
+    @GetMapping("/metadata/inspect")
+    public ResponseEntity<Map<String, Object>> inspectFileMetadata(
+            @RequestParam("fileName") final String fileName) {
+        try {
+            Path filePath = Paths.get(storagePathBuilder.getFileLocation(fileName));
+            File file = filePath.toFile();
+
+            if (!file.exists()) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("error", "File not found");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+            }
+
+            // Check if it's a DOCX file
+            String fileNameLower = fileName.toLowerCase();
+            if (!fileNameLower.endsWith(".docx")) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("error", "Metadata inspection is only supported for DOCX files");
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+            }
+
+            DocumentMetadataDetector.MetadataInspectionResult result =
+                    DocumentMetadataDetector.inspectDOCXMetadata(filePath);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("fileName", fileName);
+            response.put("allMetadataFiles", result.getAllMetadataFiles());
+            response.put("appProperties", result.getAppProperties());
+            response.put("coreProperties", result.getCoreProperties());
+            response.put("allProperties", result.getAllProperties());
+            response.put("hasProducer", result.isHasProducer());
+            response.put("hasApplication", result.isHasApplication());
+            response.put("producerValue", result.getProducerValue());
+            response.put("applicationValue", result.getApplicationValue());
+
+            // Summary
+            Map<String, Object> summary = new HashMap<>();
+            summary.put("totalMetadataFiles", result.getAllMetadataFiles().size());
+            summary.put("hasProducer", result.isHasProducer());
+            summary.put("hasApplication", result.isHasApplication());
+            summary.put("missingProducer",
+                    !result.isHasProducer() && !result.isHasApplication());
+            response.put("summary", summary);
+
+            return ResponseEntity.ok(response);
+        } catch (IOException e) {
+            log.error("Error inspecting file metadata: {}", e.getMessage(), e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Failed to inspect file metadata: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        } catch (Exception e) {
+            log.error("Unexpected error: {}", e.getMessage(), e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Unexpected error: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 }

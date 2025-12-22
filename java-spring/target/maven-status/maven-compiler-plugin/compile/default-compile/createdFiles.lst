@@ -3,6 +3,7 @@ com/onlyoffice/integration/documentserver/util/Constants.class
 com/onlyoffice/integration/ExampleData.class
 com/onlyoffice/integration/dto/Converter.class
 com/onlyoffice/integration/entities/User.class
+com/onlyoffice/integration/util/DocumentMetadataDetector.class
 com/onlyoffice/integration/sdk/manager/UrlManagerImpl$1.class
 com/onlyoffice/integration/sdk/manager/DocumentMangerImpl.class
 com/onlyoffice/integration/sdk/service/ConfigServiceImpl.class
@@ -29,6 +30,7 @@ com/onlyoffice/integration/services/UserServices.class
 com/onlyoffice/integration/entities/AbstractEntity.class
 com/onlyoffice/integration/controllers/DocumentServerController.class
 com/onlyoffice/integration/sdk/service/ConfigService.class
+com/onlyoffice/integration/util/DocumentMetadataDetector$MetadataInspectionResult.class
 com/onlyoffice/integration/controllers/FileController$2.class
 com/onlyoffice/integration/IntegrationConfiguration.class
 com/onlyoffice/integration/documentserver/managers/history/HistoryManager.class
@@ -49,6 +51,7 @@ com/onlyoffice/integration/repositories/UserRepository.class
 com/onlyoffice/integration/dto/RefreshConfig.class
 com/onlyoffice/integration/controllers/FileController$1.class
 com/onlyoffice/integration/dto/Restore.class
+com/onlyoffice/integration/util/DocumentMetadataDetector$ApplicationInfo.class
 com/onlyoffice/integration/documentserver/serializers/FilterState.class
 com/onlyoffice/integration/dto/FormatsList.class
 com/onlyoffice/integration/controllers/EditorController.class
