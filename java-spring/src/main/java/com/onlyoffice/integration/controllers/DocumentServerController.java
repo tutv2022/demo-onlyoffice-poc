@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -74,20 +75,21 @@ public class DocumentServerController {
                                              @RequestParam(value = "userAddress", required = false)
                                                  final String userAddress) {
         try {
-            // check if a token is enabled or not
-            if (settingsManager.isSecurityEnabled() && userAddress != null) {
+            // Verify JWT token if security is enabled
+            if (settingsManager.isSecurityEnabled()) {
                 String header = request.getHeader(settingsManager.getSecurityHeader());
                 if (header != null && !header.isEmpty()) {
-                    String token = header
-                            .replace("Bearer ", "");  // token is the header without the Bearer prefix
-                    jwtManager.verify(token);  // read the token
+                    String token = header.replace("Bearer ", "");  // token is the header without the Bearer prefix
+                    jwtManager.verify(token);  // verify the token
                 } else {
-                    return ResponseEntity.notFound().build();
+                    // Return 401 Unauthorized if token is missing when security is enabled
+                    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
                 }
             }
             return downloadFile(fileName);  // download data from the specified file
         } catch (Exception e) {
-            return ResponseEntity.notFound().build();
+            // Return 401 if token verification fails
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
 
@@ -113,6 +115,7 @@ public class DocumentServerController {
                 throw new RuntimeException("{\"error\":1,\"message\":\"Request payload is empty\"}");
             }
 
+            // Extract and verify JWT token from Authorization header
             String authorizationHeader = request.getHeader(settingsManager.getSecurityHeader());
             callback = callbackService.verifyCallback(body, authorizationHeader);
 
