@@ -81,6 +81,10 @@ export const apiService = {
       return response;
     });
   },
+  
+  // Force save
+  forceSave: (fileName) => 
+    api.post(`/api/forcesave?fileName=${encodeURIComponent(fileName)}`),
 };
 
 export default api;

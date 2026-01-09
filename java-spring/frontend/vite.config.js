@@ -19,6 +19,7 @@ export default defineConfig({
     // Copy public folder contents to dist root
     copyPublicDir: true
   },
-  publicDir: 'public'
+  publicDir: 'public',
+  cacheDir: '.vite-cache' // Use a cache directory outside node_modules to avoid permission issues
 });
 

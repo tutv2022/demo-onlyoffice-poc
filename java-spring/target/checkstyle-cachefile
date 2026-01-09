@@ -1,12 +1,12 @@
-#Sun Dec 21 23:32:46 GMT+07:00 2025
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/ExampleData.java=1766334620176
+#Wed Dec 24 14:41:02 ICT 2025
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/ExampleData.java=1766488094171
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/IntegrationApplication.java=1766313506437
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/IntegrationConfiguration.java=1766332474182
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/DocumentServerController.java=1766314772055
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/EditorController.java=1766334589460
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/FileController.java=1766334695124
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/EditorController.java=1766559388219
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/FileController.java=1766559580922
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/ForgottenController.java=1766332474182
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/IndexController.java=1766334579989
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/controllers/IndexController.java=1766488094175
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/documentserver/managers/callback/CallbackManager.java=1763733035000
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/documentserver/managers/callback/DefaultCallbackManager.java=1765872277428
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/documentserver/managers/history/DefaultHistoryManager.java=1763733035000
@@ -37,10 +37,10 @@
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/sdk/manager/UrlManagerImpl.java=1766318664203
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/sdk/service/CallbackServiceImpl.java=1765871940963
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/sdk/service/ConfigService.java=1763733035000
-/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/sdk/service/ConfigServiceImpl.java=1766334677983
+/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/sdk/service/ConfigServiceImpl.java=1766562019556
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/java/com/onlyoffice/integration/util/TemplateFileGenerator.java=1766319043757
 /Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/src/main/resources/application.properties=1766333306511
 configuration*?=E08686CCAA4EE4E6306F6C22DAA5CBF9BA9EF711
 module-resource*?\:checkstyle-suppressions.xml=EBB09A9AD8A4387265FA57232B5551CBF438C627
-module-resource*?\:checkstyle-xpath-suppressions.xml=75D57A1BC1D03ABA9C9A8ED9E954053812AC2671
+module-resource*?\:checkstyle-xpath-suppressions.xml=A175642697BAC8DBC8549345620E9CDCB3CF73C0
 module-resource*?\:file\:/Users/tutv/Downloads/document-server-integration-master/web/documentserver-example/java-spring/onlyoffice.header=6C7F1C0F3F338735ACCBB010C5435FD6AEA3E3D8

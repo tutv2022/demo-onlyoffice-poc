@@ -11,6 +11,7 @@ const EditorPage = () => {
   const [docserviceApiUrl, setDocserviceApiUrl] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [saveStatus, setSaveStatus] = useState(null);
 
   const fileName = searchParams.get('fileName');
   const action = searchParams.get('action') || 'edit';
@@ -85,6 +86,12 @@ const EditorPage = () => {
   const onDocumentStateChange = (event) => {
     const title = document.title.replace(/^\*/g, '');
     document.title = (event.data ? '*' : '') + title;
+    
+    // If document state changed to saved (no unsaved changes) and we were saving
+    if (!event.data && saveStatus === 'saving') {
+      setSaveStatus('saved');
+      setTimeout(() => setSaveStatus(null), 2000);
+    }
   };
 
   const onRequestEditRights = () => {
@@ -321,6 +328,50 @@ const EditorPage = () => {
     }
   };
 
+  const handleSave = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!fileName) {
+      console.error('File name not available');
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus(null), 3000);
+      return;
+    }
+
+    try {
+      setSaveStatus('saving');
+      
+      // Call backend API to send FORCESAVE command to DocumentServer
+      const response = await apiService.forceSave(fileName);
+      
+      if (response.data.error) {
+        console.error('Force save error:', response.data.error);
+        setSaveStatus('error');
+        setTimeout(() => setSaveStatus(null), 3000);
+        return;
+      }
+      
+      console.log('Force save command sent successfully:', response.data);
+      
+      // The save will be processed by DocumentServer and callback will be received
+      // We'll detect completion via onDocumentStateChange when event.data becomes false
+      // Set a timeout as fallback in case the event doesn't fire
+      setTimeout(() => {
+        if (saveStatus === 'saving') {
+          // Assume save completed if still in saving state after 3 seconds
+          setSaveStatus('saved');
+          setTimeout(() => setSaveStatus(null), 2000);
+        }
+      }, 3000);
+      
+    } catch (err) {
+      console.error('Error saving document:', err);
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus(null), 3000);
+    }
+  };
+
   const initializeEditor = () => {
     if (!window.DocsAPI || !config) {
       console.error('Missing DocsAPI or config:', { 
@@ -477,6 +528,67 @@ const EditorPage = () => {
     };
   }, [config, docserviceApiUrl]);
 
+  const handleSaveClick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    console.log('Save button clicked!', { fileName, docEditor: !!window.docEditor });
+    
+    if (!fileName) {
+      console.error('File name not available');
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus(null), 3000);
+      return;
+    }
+
+    try {
+      setSaveStatus('saving');
+      
+      // Call backend API to send FORCESAVE command to DocumentServer
+      const response = await apiService.forceSave(fileName);
+      
+      if (response.data.error) {
+        console.error('Force save error:', response.data.error);
+        
+        // Check if it's the "no changes" error - this is expected if document hasn't been modified
+        const errorMsg = response.data.error.toLowerCase();
+        if (errorMsg.includes('no changes') || errorMsg.includes('no changes were applied')) {
+          // Document hasn't been modified, show as saved since there's nothing to save
+          console.log('No changes to save - document is already up to date');
+          setSaveStatus('saved');
+          setTimeout(() => setSaveStatus(null), 2000);
+          return;
+        }
+        
+        // Other errors - show as error
+        setSaveStatus('error');
+        setTimeout(() => setSaveStatus(null), 3000);
+        return;
+      }
+      
+      console.log('Force save command sent successfully:', response.data);
+      
+      // The save will be processed by DocumentServer and callback will be received
+      // We'll detect completion via onDocumentStateChange when event.data becomes false
+      // Set a timeout as fallback in case the event doesn't fire
+      setTimeout(() => {
+        setSaveStatus((currentStatus) => {
+          if (currentStatus === 'saving') {
+            // Assume save completed if still in saving state after 3 seconds
+            setTimeout(() => setSaveStatus(null), 2000);
+            return 'saved';
+          }
+          return currentStatus;
+        });
+      }, 3000);
+      
+    } catch (err) {
+      console.error('Error saving document:', err);
+      setSaveStatus('error');
+      setTimeout(() => setSaveStatus(null), 3000);
+    }
+  };
+
   if (loading) {
     return (
       <div className="editor-loading">
@@ -509,14 +621,91 @@ const EditorPage = () => {
   }
 
   return (
-    <div className="editor-page" style={{ width: '100%', height: '100vh', overflow: 'hidden' }}>
+    <div className="editor-page" style={{ 
+      width: '100%', 
+      height: '100vh', 
+      display: 'flex', 
+      flexDirection: 'column',
+      overflow: 'hidden',
+      position: 'relative'
+    }}>
+      {/* Save Button Header */}
+      <div 
+        className="editor-save-header"
+        style={{
+          padding: '10px',
+          backgroundColor: '#f5f5f5',
+          borderBottom: '1px solid #ddd',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '10px',
+          flexShrink: 0,
+          minHeight: '50px',
+          width: '100%',
+          boxSizing: 'border-box'
+        }}
+      >
+        {saveStatus && (
+          <span style={{
+            fontSize: '12px',
+            color: saveStatus === 'saved' ? '#4CAF50' : saveStatus === 'saving' ? '#2196F3' : '#f44336',
+            fontWeight: '500',
+            backgroundColor: 'white',
+            padding: '4px 8px',
+            borderRadius: '4px',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+            pointerEvents: 'none'
+          }}>
+            {saveStatus === 'saved' && '✓ Saved'}
+            {saveStatus === 'saving' && 'Saving...'}
+            {saveStatus === 'error' && 'Save failed'}
+          </span>
+        )}
+        <button
+          onClick={handleSaveClick}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Button mousedown event');
+          }}
+          disabled={saveStatus === 'saving'}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: saveStatus === 'saved' ? '#4CAF50' : '#2196F3',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: saveStatus === 'saving' ? 'not-allowed' : 'pointer',
+            opacity: saveStatus === 'saving' ? 0.6 : 1,
+            fontSize: '14px',
+            fontWeight: '500',
+            transition: 'background-color 0.3s ease',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+            pointerEvents: 'auto',
+            position: 'relative',
+            zIndex: 10001,
+            userSelect: 'none',
+            visibility: 'visible',
+            display: 'inline-block'
+          }}
+        >
+          {saveStatus === 'saving' ? 'Saving...' : saveStatus === 'saved' ? 'Saved' : 'Save'}
+        </button>
+      </div>
+
+      {/* OnlyOffice Editor Iframe */}
       <div 
         id="iframeEditor" 
         ref={editorRef} 
+        className="editor-iframe-container"
         style={{ 
+          flex: 1,
           width: '100%', 
           height: '100%',
-          position: 'relative'
+          overflow: 'hidden',
+          position: 'relative',
+          zIndex: 1,
+          minHeight: 0 // Important for flex children
         }}
       ></div>
     </div>

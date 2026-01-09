@@ -75,9 +75,9 @@ public class EditorController {
     // process request to open the editor page
     public ResponseEntity<Map<String, Object>> index(
             @RequestParam("fileName") final String fileName,
-            @RequestParam(value = "action", required = false) final String actionParam,
-            @RequestParam(value = "type", required = false) final String typeParam,
-            @RequestParam(value = "actionLink", required = false) final String actionLink,
+                        @RequestParam(value = "action", required = false) final String actionParam,
+                        @RequestParam(value = "type", required = false) final String typeParam,
+                        @RequestParam(value = "actionLink", required = false) final String actionLink,
             @CookieValue(value = "uid", required = false, defaultValue = "1") final String uid,
             @CookieValue(value = "ulang", required = false, defaultValue = "en") final String lang)
             throws JsonProcessingException {

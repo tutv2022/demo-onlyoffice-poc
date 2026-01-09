@@ -61,6 +61,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -194,6 +195,7 @@ public class FileController {
     public String upload(@RequestParam("file") final MultipartFile file,  // upload a file
                              @CookieValue(value = "uid", required = false, defaultValue = "1") final String uid) {
         try {
+
             String fullFileName = file.getOriginalFilename();  // get file name
             String fileExtension = documentManager.getExtension(fullFileName);  // get file extension
             long fileSize = file.getSize();  // get file size
@@ -714,6 +716,55 @@ public class FileController {
             RefreshConfig error = new RefreshConfig();
             error.setError(e.getMessage());
             return ResponseEntity.internalServerError().body(error);
+        }
+    }
+
+    /**
+     * Force save a document by sending a FORCESAVE command to DocumentServer.
+     *
+     * @param fileName the name of the file to save
+     * @return ResponseEntity with success or error message
+     */
+    @PostMapping("/forcesave")
+    public ResponseEntity<Map<String, Object>> forceSave(
+            @RequestParam("fileName") final String fileName) {
+        try {
+            // Get the document key for the file
+            String fileKey = documentManager.getDocumentKey(fileName, false);
+
+            if (fileKey == null || fileKey.isEmpty()) {
+                Map<String, Object> error = new HashMap<>();
+                error.put("error", "Document key not found for file: " + fileName);
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+            }
+
+            // Create FORCESAVE command request
+            CommandRequest commandRequest = CommandRequest.builder()
+                    .c(Command.FORCESAVE)
+                    .key(fileKey)
+                    .build();
+
+            // Send command to DocumentServer
+            CommandResponse commandResponse = commandService.processCommand(commandRequest, fileName);
+
+            Map<String, Object> response = new HashMap<>();
+            if (commandResponse.getError() != null
+                    && commandResponse.getError().getCode() != 0) {
+                response.put("error", commandResponse.getError().getDescription());
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            }
+
+            response.put("success", true);
+            response.put("message", "Force save command sent successfully");
+            response.put("fileName", fileName);
+            response.put("key", fileKey);
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            log.error("Error sending force save command: {}", e.getMessage(), e);
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Failed to send force save command: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 }

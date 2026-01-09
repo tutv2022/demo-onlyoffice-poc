@@ -196,7 +196,7 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
                 .forcesave(false)/* add the request for the forced file saving to the callback handler
     when saving the document within the document editing service */
                 .help(true)  //  if the Help menu button is displayed or hidden
-                .hideRightMenu(false) // if the right menu is displayed or hidden on first loading
+                .hideRightMenu(true) // if the right menu is displayed or hidden on first loading
                 .hideRulers(false) // if the editor rulers are displayed or hidden
                 .feedback(true)
                 .goback(goback)
@@ -218,8 +218,8 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
 
         return Embedded.builder()
                    .embedUrl(url)
-                   .saveUrl(url)
-                   .shareUrl(url)
+                   .saveUrl("")
+                   .shareUrl("")
                    .toolbarDocked(Toolbar.TOP)
                    .build();
     }
