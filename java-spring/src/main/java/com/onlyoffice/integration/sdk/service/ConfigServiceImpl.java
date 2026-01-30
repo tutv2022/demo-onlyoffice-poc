@@ -188,7 +188,7 @@ public class ConfigServiceImpl extends DefaultConfigService implements ConfigSer
             .build();
 
         Customization customization = Customization.builder()
-                .autosave(false) // Disable the Autosave menu option
+                .autosave(true) // Disable the Autosave menu option
                 .comments(true) // if the Comments menu button is displayed or hidden
                 .compactHeader(false) /* if the additional action buttons are displayed
     in the upper part of the editor window header next to the logo (false) or in the toolbar (true) */

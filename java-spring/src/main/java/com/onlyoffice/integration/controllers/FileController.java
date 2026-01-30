@@ -716,4 +716,71 @@ public class FileController {
             return ResponseEntity.internalServerError().body(error);
         }
     }
+
+    /*
+     * Test endpoint to send ForceSave command to OnlyOffice DocumentServer.
+     * This will force the document to be saved without user interaction.
+     *
+     * @param fileName The name of the file to force save
+     * @param documentKey Optional document key. If not provided, will be generated from fileName
+     * @return Response indicating success or failure
+     */
+    @PostMapping("/forcesave")
+    public ResponseEntity<Map<String, Object>> forceSave(
+            @RequestParam("fileName") final String fileName,
+            @RequestParam(value = "documentKey", required = false) final String documentKey) {
+
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            // Validate file exists
+            File file = new File(storagePathBuilder.getFileLocation(fileName));
+            if (!file.exists()) {
+                response.put("success", false);
+                response.put("error", "File not found: " + fileName);
+                return ResponseEntity.badRequest().body(response);
+            }
+
+            // Get or generate document key
+            String key = documentKey;
+            if (key == null || key.isEmpty()) {
+                key = documentManager.getDocumentKey(fileName, false);
+            }
+
+            log.info("Sending ForceSave command for file: {}, key: {}", fileName, key);
+
+            // Create ForceSave command request
+            CommandRequest commandRequest = CommandRequest.builder()
+                    .c(Command.FORCESAVE)
+                    .key(key)
+                    .build();
+
+            // Send command to OnlyOffice DocumentServer
+            CommandResponse commandResponse = commandService.processCommand(commandRequest, fileName);
+
+            // Check response
+            if (commandResponse.getError() != null && commandResponse.getError().getCode() != 0) {
+                response.put("success", false);
+                response.put("error", commandResponse.getError().getDescription());
+                response.put("errorCode", commandResponse.getError().getCode());
+                log.error("ForceSave command failed: {}", commandResponse.getError().getDescription());
+                return ResponseEntity.ok(response);
+            }
+
+            // Success response
+            response.put("success", true);
+            response.put("message", "ForceSave command sent successfully");
+            response.put("fileName", fileName);
+            response.put("documentKey", key);
+            log.info("ForceSave command sent successfully for file: {}", fileName);
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            log.error("Error sending ForceSave command for file: {}", fileName, e);
+            response.put("success", false);
+            response.put("error", "Failed to send ForceSave command: " + e.getMessage());
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
 }
